@@ -1,0 +1,16 @@
+{
+  "name": "transkript-pwa",
+  "private": true,
+  "type": "module",
+  "description": "Speech to text on your phone, entirely on device (Cohere Transcribe 2 Nano via Earshot's browser engine).",
+  "scripts": {
+    "build": "tsc -p .",
+    "dev": "tsc -p . --watch",
+    "serve": "python3 scripts/serve.py 8791"
+  },
+  "devDependencies": {
+    "@webgpu/types": "0.1.74",
+    "onnxruntime-common": "1.31.1",
+    "typescript": "7.0.2"
+  }
+}

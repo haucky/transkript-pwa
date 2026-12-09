@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4c5c">
+<meta name="description" content="Sprache zu Text, komplett auf dem Gerät.">
+<title>Transkript</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  :root { --bg: #f6f4ee; --card: #fff; --ink: #1d2a2f; --mute: #6b7a80; --brand: #0f4c5c; --acc: #e36414; --rule: #e2ded3; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #10181b; --card: #19252a; --ink: #e8ecea; --mute: #93a3a8; --rule: #2a3a40; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: var(--brand); color: #fff; padding: calc(env(safe-area-inset-top) + 12px) 16px 12px; display: flex; align-items: baseline; gap: 10px; }
+  header h1 { font-size: 20px; margin: 0; }
+  header small { opacity: .75; font-size: 12px; margin-left: auto; text-align: right; }
+  main { max-width: 680px; margin: 0 auto; padding: 14px 14px 40px; display: grid; gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 14px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  button { font: inherit; border: 0; border-radius: 12px; padding: 12px 16px; background: var(--brand); color: #fff; cursor: pointer; }
+  button:disabled { opacity: .45; }
+  button.ghost { background: transparent; color: var(--brand); border: 1px solid var(--rule); }
+  @media (prefers-color-scheme: dark) { button.ghost { color: #8fd3e0; } }
+  #rec { flex: 1; font-size: 19px; padding: 18px; position: relative; overflow: hidden; }
+  #rec.on { background: var(--acc); }
+  #level { --l: 0; height: 6px; border-radius: 3px; background: var(--rule); overflow: hidden; }
+  #level::after { content: ""; display: block; height: 100%; width: calc(var(--l) * 100%); background: var(--acc); transition: width .08s; }
+  select { font: inherit; padding: 8px; border-radius: 10px; border: 1px solid var(--rule); background: var(--card); color: var(--ink); }
+  label { display: flex; gap: 6px; align-items: center; color: var(--mute); }
+  #status { color: var(--mute); font-size: 14px; min-height: 1.4em; margin: 8px 0 0; }
+  progress { width: 100%; height: 10px; }
+  textarea { width: 100%; min-height: 180px; font: inherit; border: 1px solid var(--rule); border-radius: 10px; padding: 10px; background: var(--bg); color: var(--ink); resize: vertical; }
+  h2 { font-size: 15px; margin: 0 0 8px; color: var(--mute); font-weight: 600; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  li { display: flex; gap: 6px; }
+  .entry { flex: 1; text-align: left; background: var(--bg); color: var(--ink); display: grid; gap: 2px; padding: 10px 12px; }
+  .entry small { color: var(--mute); font-size: 12px; }
+  .del { background: transparent; color: var(--mute); padding: 8px 12px; }
+  details { color: var(--mute); font-size: 14px; }
+  details p { margin: 6px 0; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<header><h1>Transkript</h1><small id="backend">auf dem Gerät</small></header>
+<main>
+  <section class="card">
+    <button id="load" hidden>Modell laden</button>
+    <progress id="progress" hidden></progress>
+    <div class="row" style="margin-top:10px">
+      <button id="rec" disabled>● Aufnehmen</button>
+    </div>
+    <div id="level" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:12px">
+      <select id="lang" aria-label="Sprache"></select>
+      <label><input type="checkbox" id="live"> Live mitschreiben</label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button id="file-btn" class="ghost" disabled>Audiodatei transkribieren …</button>
+      <input type="file" id="file" accept="audio/*,video/*" hidden>
+    </div>
+    <p id="status">Lade …</p>
+  </section>
+
+  <section class="card">
+    <h2>Text</h2>
+    <textarea id="text" placeholder="Hier erscheint das Transkript. Du kannst es bearbeiten."></textarea>
+    <div class="row" id="actions" hidden style="margin-top:10px">
+      <button id="copy">Kopieren</button>
+      <button id="share" class="ghost">Teilen</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Verlauf</h2>
+    <p id="history-empty" style="color:var(--mute);margin:0">Noch nichts transkribiert.</p>
+    <ul id="history"></ul>
+  </section>
+
+  <details class="card">
+    <summary>Über diese App</summary>
+    <p>Alles läuft auf deinem Gerät: Das Modell <b>Cohere Transcribe 2 Nano</b> (ca. 290 MB, einmaliger Download von Hugging Face) rechnet im Browser mit ONNX Runtime Web (WebGPU, sonst CPU). Audio und Texte verlassen das Gerät nicht.</p>
+    <p>Engine: <a href="https://github.com/rjwittams/earshot">Earshot</a> von Robert Wittams (Apache-2.0). <a href="https://github.com/haucky/transkript-pwa">Quellcode</a></p>
+    <p><button id="forget" class="ghost">Gespeichertes Modell löschen</button></p>
+  </details>
+</main>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

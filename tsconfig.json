@@ -1,0 +1,23 @@
+{
+  // src/**/*.ts -> js/**/*.js, file for file (no bundler), as in Earshot. The compiled js/ is committed, so
+  // GitHub Pages serves the repo as it is. ONNX Runtime Web comes from a CDN (src/engine/ort.ts).
+  "compilerOptions": {
+    "target": "es2023",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["es2024", "dom", "dom.iterable", "dom.asynciterable", "webworker.importscripts"],
+    "types": ["@webgpu/types"],
+    "strict": true,
+    "noFallthroughCasesInSwitch": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "rootDir": "src",
+    "outDir": "js",
+    "sourceMap": false,
+    "paths": { "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.webgpu.min.mjs": ["./node_modules/onnxruntime-common/dist/esm/index.d.ts"] }
+  },
+  "include": ["src"]
+}

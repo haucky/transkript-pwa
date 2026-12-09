@@ -1,0 +1,11 @@
+Transkript
+Copyright (c) 2026 haucky
+
+This product includes software from Earshot (https://github.com/rjwittams/earshot),
+licensed under the Apache License, Version 2.0: src/engine/*.ts, js/engine/*.js,
+assets/mel_filters.bin, assets/tokenizer.json, assets/ctc_tokenizer.json.
+These files are unmodified copies.
+
+The speech model (Cohere Transcribe 2 Nano, ONNX q4 conversion by rjwittams) is not part of
+this repository; it is downloaded at runtime from
+https://huggingface.co/rjwittams/cohere-transcribe-2-nano-onnx-q4 under its own license (Apache-2.0).
